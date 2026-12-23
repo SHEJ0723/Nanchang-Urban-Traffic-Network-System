@@ -57,11 +57,11 @@ python3 D:/实验项目/04_测试/test_api.py
 /d/Anacondapath/python.exe D:/实验项目/04_测试/eval_qa.py
 /d/Anacondapath/python.exe D:/实验项目/04_测试/eval_rag_threshold.py
 ```
-结果写入 `04_测试/api_test_result.json`（18/18 通过）与 `04_测试/qa_eval_result.json`（25 题评测：意图/要点/引用/拒答均 1.000，幻觉率 0，平均 25.8 ms）。
+结果写入 `04_测试/api_test_result.json`（18/18 通过）与 `04_测试/qa_eval_result.json`（25 题评测：意图/要点/引用/拒答均 1.000，幻觉率 0，平均 18.6 ms）；21 张表专项评测见 `04_测试/qa_schema_eval_result.json`（44/44 通过）。
 
 ## 智能问答 RAG 实现（方案 A）
 
-- 离线知识库：`python3 02_后端/rag_index.py` 从 8 份真实项目文档切片（260 字/重叠 40 字），构建 `hash-tfidf-zh256-v1` 256 维向量索引，写入 `qa_knowledge_doc` / `qa_embedding` / `qa_index_meta`；模型或文档变更时全量重建。
+- 离线知识库：`python3 02_后端/export_table_dict.py` 导出 21 张表结构字典；`python3 02_后端/rag_index.py` 从 **9 份真实项目文档**切片（260 字/重叠 40 字；表结构字典按单表切片共 22 片），构建 `hash-tfidf-zh256-v1` 256 维向量索引，共 **242 个切片**，写入 `qa_knowledge_doc` / `qa_embedding` / `qa_index_meta`；模型或文档变更时全量重建。
 - 问答链路（`api/qa.py`）：输入脱敏 → 越界拒答 → 意图路由（doc/data/hybrid/refuse）→ RAG 召回与关键词重排（`MIN_SCORE=0.30`）或 8 个白名单参数化只读模板 → 带 `[n]` 引用生成 → 无依据数值输出校验 → 写 `qa_log`。
 - 评测集：`03_数据/qa_eval_cases.json` 共 25 题，导入 `qa_eval_case` 表。
 

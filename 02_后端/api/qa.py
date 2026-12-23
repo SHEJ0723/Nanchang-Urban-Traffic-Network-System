@@ -89,13 +89,18 @@ def classification(query, cleaned_query=None):
     q = (cleaned_query or query).lower()
     if REFUSE_RE.search(q):
         return "refuse"
+    # 表清单/表结构类问题归文档类，避免被「多少」「od」等子串误判为数据查询
+    if any(k in q for k in ("多少张表", "几张表", "哪些表", "全部表", "表清单", "表结构", "字段", "列名")):
+        if not any(k in q for k in ("最堵", "排名", "命中")):
+            return "doc"
     want_data = any(k in q for k in (
         "最堵", "排名", "多少", "几辆", "几条", "均速", "平均速度", "速度是", "tpi",
-        "哪条", "路况", "拥堵情况", "流量", "告警", "od", "跨江", "占比", "命中"
-    ))
+        "哪条", "路况", "拥堵情况", "流量", "告警", "跨江", "占比", "命中"
+    )) or re.search(r"(?<![a-z])od(?![a-z_])", q) is not None
     want_doc = any(k in q for k in (
         "怎么算", "如何计算", "口径", "规则", "来源", "清洗", "脱敏", "阈值", "算法",
-        "定义", "为什么", "依据", "真实", "合规", "存储", "架构", "表结构", "说明", "等式"
+        "定义", "为什么", "依据", "真实", "合规", "存储", "架构", "表结构", "说明", "等式",
+        "字段", "列名", "哪几列", "哪些列", "主键", "索引", "表的用途", "表的作用"
     ))
     # 先识别混合类（既要数值又要口径/原因）
     if want_data and any(k in q for k in ("为什么", "原因", "口径", "怎么算", "依据", "规则")):
@@ -326,7 +331,51 @@ def pick_evidence(query, retrieved, max_items=3):
 
 def format_rag_answer(query, retrieved, doc_mode=True):
     """仅依据召回片段生成带 [n] 引用的回答；证据不足时返回 None 触发拒答"""
-    if not retrieved or retrieved[0]["score"] < rag.MIN_SCORE:
+    if not retrieved:
+        return None
+    # 表结构类问题：直接给出对应表的字段清单（条目来自表结构字典切片，不做改写）
+    table_idents = [t for t in re.findall(r"[a-z][a-z0-9_]{3,}", query.lower()) if "_" in t]
+    ask_schema = any(k in query for k in (
+        "字段", "哪些列", "哪几列", "列名", "表结构", "主键", "索引", "什么表", "哪张表", "哪个表", "几张表", "多少张表"))
+    schema_items = [it for it in retrieved if it.get("source_type") == "schema"]
+    if doc_mode and schema_items and (ask_schema or table_idents):
+        target = None
+        for it in schema_items:
+            if table_idents and any(t in (it["section"] or "").lower() for t in table_idents):
+                target = it
+                break
+        if target is None and ask_schema:
+            target = schema_items[0]
+        # 明确问表/字段时沿用较低阈值，仅当切片本身与问题足够相关才作答
+        if target is not None and target["score"] >= 0.20:
+            raw_lines = [l.strip() for l in target["chunk_text"].splitlines() if l.strip()]
+            head = raw_lines[0]
+            rest = [l.lstrip("- ").strip() for l in raw_lines[1:]]
+            if "字段清单：" in rest:
+                cut = rest.index("字段清单：")
+                meta_part = "；".join(rest[:cut])
+                if ask_schema:
+                    fields = [f for f in rest[cut + 1:] if f]
+                    text = f"{head}｜{meta_part}；字段清单（共 {len(fields)} 项）：" + "；".join(fields)
+                else:
+                    # 只问用途/含义时不展开全部字段，保持回答简洁
+                    text = f"{head}｜{meta_part}"
+            else:
+                text = f"{head}｜" + "；".join(rest)
+            text = text[:1400]
+            tag = f"[1] {target['title']} · {target['section']}（{target['source_ref']}）"
+            prefix = "依据知识库检索结果，回答如下：" if doc_mode else "结合知识库口径说明如下："
+            return {
+                "answer": prefix + "\n[1] " + text,
+                "citations": [tag],
+                "retrieved_chunks": [{
+                    "ref": 1, "chunk_id": target["chunk_id"], "title": target["title"],
+                    "section": target["section"], "source_ref": target["source_ref"],
+                    "score": target["score"], "cosine": target["cosine"], "excerpt": text[:220],
+                }],
+                "data_time": "知识库文档 · " + rag.index_meta().get("model_name", "RAG"),
+            }
+    if retrieved[0]["score"] < rag.MIN_SCORE:
         return None
     # 列举型问题：从召回片段中汇总知识库原有的 CL-01~CL-08 条目，不改写、不新增
     if any(k in query for k in ("清洗规则", "规则有哪些", "规则清单")):
@@ -436,7 +485,7 @@ def answer(query, batch_id=None):
              "source_ref": r["source_ref"], "score": r["score"], "cosine": r["cosine"]}
             for r in retrieved
         ]
-        rag_reply = format_rag_answer(masked_query, retrieved, doc_mode=(intent == "doc"))
+        rag_reply = format_rag_answer(masked_query, retrieved, doc_mode=(intent in ("doc", "unknown")))
 
     # 分支 3：数据类 / 混合类执行白名单只读查询
     data_reply = None

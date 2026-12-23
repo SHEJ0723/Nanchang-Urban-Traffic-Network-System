@@ -38,6 +38,7 @@ DOC_SOURCES = [
     ("QAQUICK", "智能问答口径速查", "md", cfg.PROJECT_ROOT / "00_项目文档/智能问答口径速查.md", "glossary"),
     ("REQ", "需求规格说明书", "docx", cfg.PROJECT_ROOT / "00_项目文档/南昌城市交通网系统需求文档.docx", "requirement"),
     ("DBDESIGN", "数据库设计与数据来源说明", "md", cfg.EVIDENCE_DIR / "E2_设计文档/数据库设计与数据来源说明.md", "design"),
+    ("TABLEDICT", "数据库表结构字典（21 张表）", "md", cfg.PROJECT_ROOT / "00_项目文档/数据库表结构字典.md", "schema"),
     ("FEDESIGN", "前端设计说明", "md", cfg.PROJECT_ROOT / "00_项目文档/前端设计说明.md", "design"),
     ("BACKEND", "后端数据层说明", "md", cfg.PROJECT_ROOT / "02_后端/README.md", "manual"),
     ("API", "REST API 接口说明", "md", cfg.PROJECT_ROOT / "02_后端/api/README.md", "manual"),
@@ -92,6 +93,24 @@ def detect_section(line, fallback):
             or re.match(r"^\d+(\.\d+){0,2}\s", s) or (len(s) <= 30 and s.startswith("##")):
         return s.rstrip("：:")[:60]
     return fallback
+
+
+def split_schema_chunks(text):
+    """表结构字典专用：按 ### 小节切分，保证一张表的字段清单落在同一个切片里"""
+    chunks = []
+    parts = re.split(r"(?m)^###\s+", text)
+    # 首个切片保留文档头部（表数量、分层与导出时间），便于回答总览类问题
+    preamble = parts[0].strip()
+    if preamble:
+        chunks.append(("数据库表结构总览", preamble))
+    for part in parts[1:]:
+        lines = part.strip().splitlines()
+        if not lines:
+            continue
+        section = lines[0].strip()[:60]
+        body = part.strip()
+        chunks.append((section, body))
+    return chunks
 
 
 def split_chunks(text, chunk_size=CHUNK_SIZE, overlap=OVERLAP):
@@ -201,6 +220,9 @@ def rebuild_index():
         # 口径速查表按条目切分，避免不同主题的口径混入同一片
         if source_type == "glossary":
             pieces = split_chunks(raw, chunk_size=170, overlap=0)
+        elif source_type == "schema":
+            # 表结构字典：一张表一个切片，避免字段清单被截断或混入相邻表
+            pieces = split_schema_chunks(raw)
         else:
             pieces = split_chunks(raw)
         for idx, (section, text) in enumerate(pieces):
@@ -259,6 +281,8 @@ def retrieve(query, top_k=TOP_K):
     qv = vectorize(query, idf)
     qb = bigrams(query)
     q_terms = [t for t in tokenize(query) if len(t) >= 2]
+    # 查询中出现的表名/字段名等英文标识符（含下划线），用于表结构切片的精确重排
+    ident_terms = [t for t in re.findall(r"[a-z][a-z0-9_]{3,}", query.lower()) if "_" in t]
 
     scored = []
     for d in docs:
@@ -271,7 +295,13 @@ def retrieve(query, top_k=TOP_K):
         title_hit = 0.06 if any(t in (d["title"] + d["section"]) for t in q_terms) else 0.0
         # 口径速查表为人工核验的高频条目，重排时适度加权
         type_bonus = 0.08 if d["source_type"] == "glossary" else 0.0
-        score = 0.64 * cos + 0.30 * cover + title_hit + type_bonus
+        # 表结构字典：问题直接点名某张表时，精确命中该表小节的切片优先
+        schema_bonus = 0.0
+        if d["source_type"] == "schema" and ident_terms:
+            sec_low = (d["section"] or "").lower()
+            if any(t in sec_low for t in ident_terms):
+                schema_bonus = 0.20
+        score = 0.64 * cos + 0.30 * cover + title_hit + type_bonus + schema_bonus
         scored.append((score, cos, cover, d))
     scored.sort(key=lambda x: x[0], reverse=True)
     result = []

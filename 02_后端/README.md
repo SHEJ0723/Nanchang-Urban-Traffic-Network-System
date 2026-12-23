@@ -4,7 +4,7 @@
 
 - **数据来源**：公开静态下载＋合成（官方公开文件来自江西省交通运输厅「交通出行数据」；轨迹与刷卡明细为固定种子合成）
 - **数据形态**：静态批量＋批次重跑（batch_id 幂等）
-- **技术栈**：Python 3.13（标准库 sqlite3 + xlrd）+ SQLite，下一轮接入 FastAPI
+- **技术栈**：Python 3.14（Anaconda，标准库 sqlite3 + xlrd）+ SQLite；REST 服务使用 FastAPI（见 `api/`）
 
 ## 文件说明
 
@@ -17,6 +17,9 @@
 | `clean_and_load.py` | CL-01~CL-08 清洗校验、对账等式、质量报告与批次审计 |
 | `compute_metrics.py` | DWS 路段小时指标、OD 矩阵、ADS 拥堵排名 |
 | `run_pipeline.py` | 一键顺序执行全流程（支持 `--skip-generate` / `--reset` 幂等覆盖） |
+| `export_table_dict.py` | 从 SQLite 实库导出 21 张表的结构字典 `00_项目文档/数据库表结构字典.md`（供 RAG 知识库使用） |
+| `rag_index.py` | 离线知识库切片与 256 维 TF-IDF 向量索引（9 份文档 / 242 切片，含表结构字典 22 片） |
+| `api/` | FastAPI REST 服务（18 端点）与智能问答，详见 `api/README.md` |
 | `database/nanchang_traffic.db` | 生成的 SQLite 数据库 |
 
 ## 运行方式
@@ -25,6 +28,8 @@
 cd D:/实验项目/02_后端
 python3 run_pipeline.py            # 全流程
 python3 run_pipeline.py --skip-generate  # 复用已有 CSV 重跑清洗与指标
+python3 export_table_dict.py       # 重新导出 21 张表结构字典
+python3 rag_index.py               # 重建 RAG 知识库与向量索引
 ```
 
 ## 数据库分层

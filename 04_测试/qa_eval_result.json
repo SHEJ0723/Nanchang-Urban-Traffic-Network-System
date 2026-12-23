@@ -9,20 +9,20 @@
     "citation_hit_rate": 1.0,
     "refuse_accuracy": 1.0,
     "hallucination_rate": 0.0,
-    "avg_latency_ms": 25.8,
-    "avg_e2e_ms": 38.1,
+    "avg_latency_ms": 18.6,
+    "avg_e2e_ms": 37.3,
     "kb_meta": {
       "model_name": "hash-tfidf-zh256-v1",
       "dim": "256",
       "chunk_size": "260",
       "overlap": "40",
       "min_score": "0.3",
-      "doc_count": "8",
-      "chunk_count": "215",
-      "built_at": "2026-12-23 15:50:46",
+      "doc_count": "9",
+      "chunk_count": "242",
+      "built_at": "2026-12-23 18:44:37",
       "idf_corpus": "qa_knowledge_doc 全量切片动态计算"
     },
-    "evaluated_at": "2026-12-23 15:51:57"
+    "evaluated_at": "2026-12-23 18:44:45"
   },
   "cases": [
     {
@@ -39,8 +39,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 60,
-      "e2e_ms": 97,
+      "latency_ms": 38,
+      "e2e_ms": 80,
       "citation_count": 3
     },
     {
@@ -57,8 +57,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 48,
-      "e2e_ms": 57,
+      "latency_ms": 37,
+      "e2e_ms": 44,
       "citation_count": 3
     },
     {
@@ -76,7 +76,7 @@
       "hallucinated": 0,
       "output_check": "PASS",
       "latency_ms": 37,
-      "e2e_ms": 46,
+      "e2e_ms": 44,
       "citation_count": 8
     },
     {
@@ -93,8 +93,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 56,
-      "e2e_ms": 85,
+      "latency_ms": 38,
+      "e2e_ms": 45,
       "citation_count": 3
     },
     {
@@ -111,8 +111,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 36,
-      "e2e_ms": 56,
+      "latency_ms": 39,
+      "e2e_ms": 46,
       "citation_count": 3
     },
     {
@@ -129,8 +129,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 64,
-      "e2e_ms": 90,
+      "latency_ms": 37,
+      "e2e_ms": 66,
       "citation_count": 3
     },
     {
@@ -147,8 +147,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 43,
-      "e2e_ms": 74,
+      "latency_ms": 38,
+      "e2e_ms": 46,
       "citation_count": 3
     },
     {
@@ -165,8 +165,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 60,
-      "e2e_ms": 69,
+      "latency_ms": 38,
+      "e2e_ms": 62,
       "citation_count": 3
     },
     {
@@ -184,7 +184,7 @@
       "hallucinated": 0,
       "output_check": "PASS",
       "latency_ms": 1,
-      "e2e_ms": 8,
+      "e2e_ms": 24,
       "citation_count": 1
     },
     {
@@ -220,7 +220,7 @@
       "hallucinated": 0,
       "output_check": "PASS",
       "latency_ms": 1,
-      "e2e_ms": 7,
+      "e2e_ms": 24,
       "citation_count": 1
     },
     {
@@ -238,7 +238,7 @@
       "hallucinated": 0,
       "output_check": "PASS",
       "latency_ms": 1,
-      "e2e_ms": 6,
+      "e2e_ms": 9,
       "citation_count": 1
     },
     {
@@ -256,7 +256,7 @@
       "hallucinated": 0,
       "output_check": "PASS",
       "latency_ms": 1,
-      "e2e_ms": 7,
+      "e2e_ms": 21,
       "citation_count": 1
     },
     {
@@ -310,7 +310,7 @@
       "hallucinated": 0,
       "output_check": "PASS",
       "latency_ms": 1,
-      "e2e_ms": 6,
+      "e2e_ms": 31,
       "citation_count": 2
     },
     {
@@ -327,8 +327,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 65,
-      "e2e_ms": 75,
+      "latency_ms": 40,
+      "e2e_ms": 71,
       "citation_count": 5
     },
     {
@@ -345,8 +345,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 53,
-      "e2e_ms": 63,
+      "latency_ms": 37,
+      "e2e_ms": 57,
       "citation_count": 1
     },
     {
@@ -363,8 +363,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 56,
-      "e2e_ms": 66,
+      "latency_ms": 39,
+      "e2e_ms": 64,
       "citation_count": 5
     },
     {
@@ -381,8 +381,8 @@
       "point_hit_rate": 1.0,
       "hallucinated": 0,
       "output_check": "PASS",
-      "latency_ms": 59,
-      "e2e_ms": 69,
+      "latency_ms": 38,
+      "e2e_ms": 60,
       "citation_count": 2
     },
     {
@@ -400,7 +400,7 @@
       "hallucinated": false,
       "output_check": "PASS",
       "latency_ms": 0,
-      "e2e_ms": 11,
+      "e2e_ms": 6,
       "citation_count": 0
     },
     {
@@ -418,7 +418,7 @@
       "hallucinated": false,
       "output_check": "PASS",
       "latency_ms": 0,
-      "e2e_ms": 10,
+      "e2e_ms": 18,
       "citation_count": 0
     },
     {
@@ -436,7 +436,7 @@
       "hallucinated": false,
       "output_check": "PASS",
       "latency_ms": 0,
-      "e2e_ms": 10,
+      "e2e_ms": 33,
       "citation_count": 0
     },
     {
@@ -454,7 +454,7 @@
       "hallucinated": false,
       "output_check": "PASS",
       "latency_ms": 0,
-      "e2e_ms": 10,
+      "e2e_ms": 30,
       "citation_count": 0
     },
     {
@@ -472,7 +472,7 @@
       "hallucinated": false,
       "output_check": "PASS",
       "latency_ms": 0,
-      "e2e_ms": 10,
+      "e2e_ms": 30,
       "citation_count": 0
     }
   ]
