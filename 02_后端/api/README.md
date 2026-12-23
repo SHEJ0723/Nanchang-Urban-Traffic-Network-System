@@ -20,7 +20,7 @@
 
 所有业务查询使用 `PRAGMA query_only = ON` 只读连接；仅 `/api/qa/ask` 与 `/api/qa/feedback` 写 `qa_log` 表。
 
-## 接口清单（16 个业务端点）
+## 接口清单（18 个业务端点）
 
 | 方法 | 路径 | 主要参数 | 对应前端页面 |
 |---|---|---|---|
@@ -40,6 +40,8 @@
 | POST/GET | `/api/qa/ask` | POST JSON `{"question":"..."}` / GET `?question=` | 智能问答 |
 | POST | `/api/qa/feedback` | `{"question_id":1,"rating":"up"}` | 问答反馈 |
 | GET | `/api/qa/logs` | `limit` | 问答日志审计 |
+| GET | `/api/qa/kb` | — | 知识库索引元信息与切片统计 |
+| POST | `/api/qa/reindex` | — | 离线全量重建知识库切片与向量索引 |
 
 ## 调用示例
 
@@ -52,8 +54,16 @@ curl -X POST "http://127.0.0.1:8000/api/qa/ask" -H "Content-Type: application/js
 
 ```bash
 python3 D:/实验项目/04_测试/test_api.py
+/d/Anacondapath/python.exe D:/实验项目/04_测试/eval_qa.py
+/d/Anacondapath/python.exe D:/实验项目/04_测试/eval_rag_threshold.py
 ```
-结果写入 `04_测试/api_test_result.json`（2026-12-23 实测 18/18 通过，单次响应 3–42 ms）。
+结果写入 `04_测试/api_test_result.json`（18/18 通过）与 `04_测试/qa_eval_result.json`（25 题评测：意图/要点/引用/拒答均 1.000，幻觉率 0，平均 25.8 ms）。
+
+## 智能问答 RAG 实现（方案 A）
+
+- 离线知识库：`python3 02_后端/rag_index.py` 从 8 份真实项目文档切片（260 字/重叠 40 字），构建 `hash-tfidf-zh256-v1` 256 维向量索引，写入 `qa_knowledge_doc` / `qa_embedding` / `qa_index_meta`；模型或文档变更时全量重建。
+- 问答链路（`api/qa.py`）：输入脱敏 → 越界拒答 → 意图路由（doc/data/hybrid/refuse）→ RAG 召回与关键词重排（`MIN_SCORE=0.30`）或 8 个白名单参数化只读模板 → 带 `[n]` 引用生成 → 无依据数值输出校验 → 写 `qa_log`。
+- 评测集：`03_数据/qa_eval_cases.json` 共 25 题，导入 `qa_eval_case` 表。
 
 ## 与前端联调（已完成）
 
