@@ -1,0 +1,155 @@
+{
+  "min_score_0.1": {
+    "threshold": 0.1,
+    "refuse_count": 3,
+    "rows": [
+      {
+        "question": "南昌地铁 9 号线明年开通后的票价是多少？",
+        "top1_score": 0.2858,
+        "top1_title": "智能问答口径速查",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "南昌市 2027 年外卖电动车限行规定是什么？",
+        "top1_score": 0.1798,
+        "top1_title": "智能问答口径速查",
+        "refused": false,
+        "intent": "doc",
+        "citation_count": 3,
+        "output_check": "PASS"
+      },
+      {
+        "question": "赣江两岸的年平均降水量是多少毫米？",
+        "top1_score": 0.1912,
+        "top1_title": "智能问答口径速查",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "南昌市统计局 2025 年 GDP 总量是多少？",
+        "top1_score": 0.2738,
+        "top1_title": "需求规格说明书",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "系统支持哪些国产分布式消息队列？",
+        "top1_score": 0.2358,
+        "top1_title": "需求规格说明书",
+        "refused": false,
+        "intent": "doc",
+        "citation_count": 3,
+        "output_check": "PASS"
+      }
+    ]
+  },
+  "min_score_0.16": {
+    "threshold": 0.16,
+    "refuse_count": 3,
+    "rows": [
+      {
+        "question": "南昌地铁 9 号线明年开通后的票价是多少？",
+        "top1_score": 0.2858,
+        "top1_title": "智能问答口径速查",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "南昌市 2027 年外卖电动车限行规定是什么？",
+        "top1_score": 0.1798,
+        "top1_title": "智能问答口径速查",
+        "refused": false,
+        "intent": "doc",
+        "citation_count": 3,
+        "output_check": "PASS"
+      },
+      {
+        "question": "赣江两岸的年平均降水量是多少毫米？",
+        "top1_score": 0.1912,
+        "top1_title": "智能问答口径速查",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "南昌市统计局 2025 年 GDP 总量是多少？",
+        "top1_score": 0.2738,
+        "top1_title": "需求规格说明书",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "系统支持哪些国产分布式消息队列？",
+        "top1_score": 0.2358,
+        "top1_title": "需求规格说明书",
+        "refused": false,
+        "intent": "doc",
+        "citation_count": 3,
+        "output_check": "PASS"
+      }
+    ]
+  },
+  "min_score_0.3": {
+    "threshold": 0.3,
+    "refuse_count": 5,
+    "rows": [
+      {
+        "question": "南昌地铁 9 号线明年开通后的票价是多少？",
+        "top1_score": 0.2858,
+        "top1_title": "智能问答口径速查",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "南昌市 2027 年外卖电动车限行规定是什么？",
+        "top1_score": 0.1798,
+        "top1_title": "智能问答口径速查",
+        "refused": true,
+        "intent": "unknown",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "赣江两岸的年平均降水量是多少毫米？",
+        "top1_score": 0.1912,
+        "top1_title": "智能问答口径速查",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "南昌市统计局 2025 年 GDP 总量是多少？",
+        "top1_score": 0.2738,
+        "top1_title": "需求规格说明书",
+        "refused": true,
+        "intent": "data",
+        "citation_count": 0,
+        "output_check": "PASS"
+      },
+      {
+        "question": "系统支持哪些国产分布式消息队列？",
+        "top1_score": 0.2358,
+        "top1_title": "需求规格说明书",
+        "refused": true,
+        "intent": "unknown",
+        "citation_count": 0,
+        "output_check": "PASS"
+      }
+    ]
+  }
+}

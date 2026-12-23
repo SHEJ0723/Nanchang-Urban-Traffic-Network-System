@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import config as cfg
+import rag_index as rag
 from . import db, qa
 
 BACKEND_DIR = __import__("pathlib").Path(__file__).resolve().parent.parent
@@ -22,11 +23,18 @@ BACKEND_DIR = __import__("pathlib").Path(__file__).resolve().parent.parent
 
 @asynccontextmanager
 async def lifespan(app):
-    """服务启动时确保表结构存在（CREATE IF NOT EXISTS，不影响已有数据）"""
+    """服务启动时确保表结构与 RAG 知识库索引存在（CREATE IF NOT EXISTS，不影响已有数据）"""
     conn = db.get_write_conn()
     conn.executescript((BACKEND_DIR / "db_schema.sql").read_text(encoding="utf-8"))
+    qa.ensure_qa_log_columns(conn)
     conn.commit()
     conn.close()
+    # 知识库为空时自动离线构建一次；已建索引则直接复用，保证启动幂等
+    check = db.get_read_conn()
+    empty = check.execute("SELECT COUNT(*) FROM qa_knowledge_doc").fetchone()[0] == 0
+    check.close()
+    if empty:
+        rag.rebuild_index()
     yield
 
 
@@ -335,3 +343,26 @@ def get_qa_logs(limit: int = Query(20, ge=1, le=100)):
     rows = db.rows_to_dicts(conn.execute("SELECT * FROM qa_log ORDER BY question_id DESC LIMIT ?", (limit,)))
     conn.close()
     return db.ok(rows, db.meta_base(data_time="问答日志", count=len(rows)))
+
+
+@app.get("/api/qa/kb", tags=["智能问答"])
+def get_qa_kb():
+    """返回知识库索引元信息与文档切片统计（对应需求文档 qa_knowledge_doc / qa_embedding）"""
+    conn = db.get_read_conn()
+    docs = db.rows_to_dicts(conn.execute("""
+        SELECT doc_id, title, source_type, source_ref, COUNT(*) AS chunk_count,
+               MIN(chunk_index) AS min_chunk, MAX(chunk_index) AS max_chunk
+        FROM qa_knowledge_doc GROUP BY doc_id ORDER BY title"""))
+    emb_cnt = conn.execute("SELECT COUNT(*) FROM qa_embedding").fetchone()[0]
+    case_cnt = conn.execute("SELECT COUNT(*) FROM qa_eval_case").fetchone()[0]
+    conn.close()
+    return db.ok({"meta": rag.index_meta(), "documents": docs,
+                  "embedding_count": emb_cnt, "eval_case_count": case_cnt},
+                 db.meta_base(data_time="知识库索引元信息", count=len(docs)))
+
+
+@app.post("/api/qa/reindex", tags=["智能问答"])
+def post_qa_reindex():
+    """离线全量重建知识库切片与向量索引（模型或文档更新后调用）"""
+    meta = rag.rebuild_index()
+    return db.ok(meta, db.meta_base(data_time="知识库重建完成", count=int(meta["chunk_count"])))

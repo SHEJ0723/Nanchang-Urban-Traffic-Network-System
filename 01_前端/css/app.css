@@ -246,6 +246,13 @@ table.data-table tbody tr.selected { background: rgba(34, 211, 238, 0.12); }
 .qa-suggest { display: flex; flex-direction: column; gap: 8px; }
 .qa-suggest button { text-align: left; padding: 9px 11px; font-size: 12px; }
 .qa-meta-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+.qa-evidence { margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+.qa-evidence summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.qa-evidence ul { margin: 6px 0 0; padding-left: 16px; }
+.qa-evidence li { margin-bottom: 4px; line-height: 1.5; }
+.qa-sql { margin-top: 6px; padding: 6px 8px; border-radius: 4px; background: rgba(15, 23, 42, .45); color: #7dd3fc; font-family: Consolas, monospace; font-size: 10px; word-break: break-all; }
+.qa-kb-stat { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 12px; }
+.qa-kb-stat:last-child { border-bottom: 0; }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 1180px) {

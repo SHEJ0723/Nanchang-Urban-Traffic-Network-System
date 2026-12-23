@@ -205,18 +205,67 @@ CREATE TABLE IF NOT EXISTS ads_batch_summary (
     created_at    TEXT NOT NULL
 );
 
--- 15. 智能问答日志（对应需求文档第 6 章新增数据资产）
+-- ============================================================
+-- 15. 智能问答新增数据资产（对应需求文档第 6 章表 11）
+-- ============================================================
+
+-- 15.1 知识库文档切片表
+CREATE TABLE IF NOT EXISTS qa_knowledge_doc (
+    chunk_id      TEXT PRIMARY KEY,
+    doc_id        TEXT NOT NULL,
+    title         TEXT NOT NULL,
+    source_type   TEXT NOT NULL,
+    source_ref    TEXT NOT NULL,
+    section       TEXT,
+    chunk_index   INTEGER NOT NULL,
+    chunk_text    TEXT NOT NULL,
+    updated_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_qa_doc_id ON qa_knowledge_doc(doc_id);
+
+-- 15.2 向量索引表（离线批量构建，模型变更时全量重建）
+CREATE TABLE IF NOT EXISTS qa_embedding (
+    chunk_id      TEXT PRIMARY KEY,
+    doc_id        TEXT NOT NULL,
+    embedding     TEXT NOT NULL,
+    model_name    TEXT NOT NULL,
+    dim           INTEGER NOT NULL,
+    built_at      TEXT NOT NULL
+);
+
+-- 15.3 索引元信息（切片策略、模型版本与构建时间，保证可复核）
+CREATE TABLE IF NOT EXISTS qa_index_meta (
+    meta_key      TEXT PRIMARY KEY,
+    meta_value    TEXT NOT NULL
+);
+
+-- 15.4 问答评测集（不少于 20 题，覆盖口径/数据/混合/拒答四类）
+CREATE TABLE IF NOT EXISTS qa_eval_case (
+    case_id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    question              TEXT NOT NULL UNIQUE,
+    expected_intent       TEXT NOT NULL,
+    expected_answer_points TEXT NOT NULL,
+    should_refuse         INTEGER NOT NULL DEFAULT 0,
+    category              TEXT NOT NULL,
+    note                  TEXT
+);
+
+-- 15.5 问答日志（只追加不覆盖；敏感字段脱敏后留存）
 CREATE TABLE IF NOT EXISTS qa_log (
-    question_id   INTEGER PRIMARY KEY AUTOINCREMENT,
-    batch_id      TEXT NOT NULL,
-    user_query    TEXT NOT NULL,
-    intent        TEXT NOT NULL,
-    answer        TEXT NOT NULL,
-    citations     TEXT,
-    data_time     TEXT,
-    refused       INTEGER NOT NULL DEFAULT 0,
-    latency_ms    INTEGER NOT NULL DEFAULT 0,
-    feedback      TEXT,
-    created_at    TEXT NOT NULL
+    question_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_id          TEXT NOT NULL,
+    user_query        TEXT NOT NULL,
+    intent            TEXT NOT NULL,
+    answer            TEXT NOT NULL,
+    citations         TEXT,
+    data_time         TEXT,
+    refused           INTEGER NOT NULL DEFAULT 0,
+    latency_ms        INTEGER NOT NULL DEFAULT 0,
+    feedback          TEXT,
+    created_at        TEXT NOT NULL,
+    retrieved_chunks  TEXT,
+    generated_sql     TEXT,
+    rag_mode          TEXT,
+    output_check      TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_qa_log_created ON qa_log(created_at);

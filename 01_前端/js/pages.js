@@ -403,31 +403,46 @@
      5. 智能问答
      ============================================================ */
   function initQa() {
-    const content = S.mountWorkbench('qa', '智能问答', '带引用溯源与越界拒答的自然语言问询（后端规则 + 只读查询原型）');
+    const content = S.mountWorkbench('qa', '智能问答', 'RAG 检索增强 + 白名单只读查询 · 带引用溯源与越界拒答');
     content.innerHTML =
       '<div class="qa-layout">' +
       '  <div class="panel qa-chat"><div class="panel-head"><h3 class="panel-title">交通问询助手</h3>' +
-      '    <span class="panel-sub">带引用溯源 · 越界拒答 · 不编造数值</span></div>' +
+      '    <span class="panel-sub">向量检索 · 引用溯源 · 输出校验 · 不编造数值</span></div>' +
       '    <div class="qa-messages" id="qa-messages"></div>' +
       '    <div class="qa-input-row"><input class="input" id="qa-input" placeholder="例如：早高峰哪条路最堵？拥堵指数怎么算？">' +
       '      <button class="btn btn-primary" id="qa-send">发送</button></div></div>' +
       '  <div class="wb-stack">' +
+      '    <div class="panel"><div class="panel-head"><h3 class="panel-title">知识库状态</h3></div>' +
+      '      <div class="panel-body" id="qa-kb-stat"><div class="small muted">正在读取知识库索引…</div></div></div>' +
       '    <div class="panel"><div class="panel-head"><h3 class="panel-title">推荐提问</h3></div><div class="panel-body"><div class="qa-suggest" id="qa-suggest"></div></div></div>' +
       '    <div class="panel"><div class="panel-head"><h3 class="panel-title">能力边界</h3></div><div class="panel-body small muted">' +
-      '      <p style="margin:0 0 6px;text-indent:0">✓ 指标口径与清洗规则说明</p>' +
-      '      <p style="margin:0 0 6px;text-indent:0">✓ 指定路段/时段的合成指标查询</p>' +
-      '      <p style="margin:0 0 6px;text-indent:0">✓ 数据来源与脱敏合规说明</p>' +
-      '      <p style="margin:0;text-indent:0">✕ 真实个人轨迹、车牌、天气预报等越界问题一律拒答</p>' +
+      '      <p style="margin:0 0 6px;text-indent:0">✓ 指标口径、清洗规则与来源说明（RAG 检索）</p>' +
+      '      <p style="margin:0 0 6px;text-indent:0">✓ 指定路段/时段的只读白名单查询</p>' +
+      '      <p style="margin:0 0 6px;text-indent:0">✓ 混合问题：数值查询 + 口径解释</p>' +
+      '      <p style="margin:0;text-indent:0">✕ 真实个人轨迹、车牌、天气等越界问题一律拒答</p>' +
       '</div></div></div>' +
       '</div>';
 
     const suggestions = [
-      '拥堵指数是怎么计算的？', '早高峰哪条路段最堵？', '跨江通道的拥堵情况如何？',
+      '拥堵指数是怎么计算的？', '早高峰哪条路段最堵？', '跨江通道晚高峰拥堵情况如何，为什么？',
       '数据清洗规则有哪些？', '数据来源是真实的吗？', '某辆车的车牌今天去过哪里？'
     ];
     document.getElementById('qa-suggest').innerHTML = suggestions.map(function (s) {
       return '<button class="btn btn-sm" data-q="' + esc(s) + '">' + esc(s) + '</button>';
     }).join('');
+
+    // 读取知识库索引元信息（文档数、切片数、向量模型、评测集题数）
+    A.qaKb().then(function (kb) {
+      const m = kb.meta || {};
+      document.getElementById('qa-kb-stat').innerHTML =
+        '<div class="qa-kb-stat"><span>知识文档</span><strong>' + esc(m.doc_count || kb.documents.length) + ' 份</strong></div>' +
+        '<div class="qa-kb-stat"><span>向量切片</span><strong>' + esc(m.chunk_count || kb.embedding_count) + ' 片</strong></div>' +
+        '<div class="qa-kb-stat"><span>向量模型</span><strong>' + esc(m.model_name || '-') + '</strong></div>' +
+        '<div class="qa-kb-stat"><span>拒答阈值</span><strong>' + esc(m.min_score || '-') + '</strong></div>' +
+        '<div class="qa-kb-stat"><span>评测集</span><strong>' + esc(kb.eval_case_count || 0) + ' 题</strong></div>';
+    }).catch(function () {
+      document.getElementById('qa-kb-stat').innerHTML = '<div class="small muted">离线演示模式：知识库状态不可用</div>';
+    });
 
     const box = document.getElementById('qa-messages');
     function appendMsg(role, html) {
@@ -438,6 +453,7 @@
       box.scrollTop = box.scrollHeight;
       return div;
     }
+    const INTENT_LABEL = { doc: '文档 RAG', data: '只读查询', hybrid: '混合问答', refuse: '安全拒答', unknown: '知识检索' };
     async function ask(text) {
       if (!text.trim()) return;
       appendMsg('user', esc(text));
@@ -450,13 +466,26 @@
         res.question_id = null;
         setApiStatus(false);
       }
-      let html = esc(res.answer);
+      let html = esc(res.answer).replace(/\n/g, '<br>');
       const cites = Array.isArray(res.citations) ? res.citations : [];
       if (cites.length) {
         html += '<div class="qa-cite">引用依据：' + cites.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>';
       }
-      html += '<div class="qa-meta-row"><span>' + esc(res.data_time || res.dataTime || '') + '</span>' +
-        '<span>' + (res.refused ? '拒答/无命中' : 'API 响应') + ' · <a href="#" class="qa-fb" data-ok="1">有帮助</a> / <a href="#" class="qa-fb" data-ok="0">需改进</a></span></div>';
+      const chunks = Array.isArray(res.retrieved_chunks) ? res.retrieved_chunks : [];
+      if (chunks.length) {
+        html += '<details class="qa-evidence"><summary>RAG 检索依据（' + chunks.length + ' 个切片）</summary><ul>' +
+          chunks.map(function (c) {
+            return '<li>[' + (c.ref || '-') + '] ' + esc(c.title) + ' · ' + esc(c.section) + '（得分 ' + esc(c.score) + '）</li>';
+          }).join('') + '</ul></details>';
+      }
+      if (res.generated_sql) {
+        html += '<details class="qa-evidence"><summary>白名单参数化查询（只读）</summary><div class="qa-sql">' +
+          esc(res.generated_sql) + '</div></details>';
+      }
+      html += '<div class="qa-meta-row"><span>' + esc(res.data_time || res.dataTime || '') +
+        ' · ' + esc(INTENT_LABEL[res.intent] || res.intent) + '</span>' +
+        '<span>' + (res.refused ? '拒答/无命中' : '校验 ' + esc(res.output_check || 'PASS')) +
+        ' · <a href="#" class="qa-fb" data-ok="1">有帮助</a> / <a href="#" class="qa-fb" data-ok="0">需改进</a></span></div>';
       const msg = appendMsg('assistant', html);
       msg.querySelectorAll('.qa-fb').forEach(function (a) {
         a.addEventListener('click', async function (e) {
@@ -469,7 +498,7 @@
         });
       });
     }
-    appendMsg('assistant', '你好！我是南昌城市交通网系统的问询助手，可回答指标口径、指定路段/时段路况与数据质量类问题。回答均附带引用依据，越界问题将拒答。');
+    appendMsg('assistant', '你好！我是南昌城市交通网系统的问询助手。知识类问题通过 RAG 检索项目口径文档并附引用，数值类问题通过只读白名单模板查询 SQLite，越界或无依据问题将明确拒答。');
     document.getElementById('qa-send').addEventListener('click', function () {
       const inp = document.getElementById('qa-input');
       ask(inp.value); inp.value = '';

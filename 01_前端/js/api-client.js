@@ -66,7 +66,8 @@
         body: JSON.stringify({ question_id: questionId, rating: rating })
       });
     },
-    qaLogs: function (limit) { return get('/api/qa/logs?limit=' + (limit || 20)); }
+    qaLogs: function (limit) { return get('/api/qa/logs?limit=' + (limit || 20)); },
+    qaKb: function () { return get('/api/qa/kb'); }
   };
 
   // 内置拥堵等级判定，避免 normalizeMap 依赖 mock-data.js
