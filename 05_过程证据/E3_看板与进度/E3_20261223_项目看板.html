@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>南昌城市交通网系统 · 项目看板（E3）</title>
+<style>
+  :root {
+    --bg: #eef3f9; --panel: #ffffff; --ink: #17263c; --muted: #5f7391;
+    --line: #d9e4f2; --brand: #2f4f7f; --brand-soft: #e3edf9;
+    --done: #1f9d6b; --doing: #d78a1c; --todo: #6b7f9c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 32px 34px; background: var(--bg); color: var(--ink);
+         font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif; font-size: 13px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 18px; }
+  .title { font-size: 24px; font-weight: 700; letter-spacing: .5px; }
+  .title span.ep { color: #fff; background: var(--brand); border-radius: 6px; padding: 2px 8px; font-size: 13px; vertical-align: 4px; margin-right: 6px; }
+  .sub { margin-top: 6px; color: var(--muted); font-size: 12.5px; }
+  .stats { display: flex; gap: 10px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; text-align: center; min-width: 86px; }
+  .stat b { display: block; font-size: 20px; line-height: 1.2; }
+  .stat i { font-style: normal; font-size: 11.5px; color: var(--muted); }
+  .stat.d b { color: var(--done); } .stat.g b { color: var(--doing); } .stat.t b { color: var(--todo); }
+  .board { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
+  .col { background: #f6f9fd; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .col-head { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 10px; font-weight: 700; font-size: 13.5px; }
+  .col-head .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .col.done .dot { background: var(--done); } .col.doing .dot { background: var(--doing); } .col.todo .dot { background: var(--todo); }
+  .col-head .cnt { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+  .cards { display: flex; flex-direction: column; gap: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  .col.done .card { border-left-color: var(--done); } .col.doing .card { border-left-color: var(--doing); } .col.todo .card { border-left-color: var(--todo); }
+  .card h4 { margin: 0 0 4px; font-size: 12.8px; font-weight: 600; line-height: 1.45; }
+  .card p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .meta { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .tag { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: var(--brand-soft); color: var(--brand); }
+  .tag.ok { background: #e2f5ec; color: #1a7f57; } .tag.warn { background: #fdf0dc; color: #a5690f; }
+  .tag.gray { background: #edf1f6; color: #5f7391; }
+  .foot { margin-top: 14px; display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; }
+  .foot code { background: #e7eef7; padding: 1px 5px; border-radius: 4px; color: #2b4466; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="title"><span class="ep">E3</span>南昌城市交通网系统 · 项目看板</div>
+      <div class="sub">记录日期 2026-12-23 ｜ 实训周期 2026-12-23 至 2027-01-06（10 个工作日）｜ 状态依据：仓库 git log、E1–E6 实际文件、04_测试 结果 JSON</div>
+    </div>
+    <div class="stats">
+      <div class="stat d"><b>11</b><i>已完成</i></div>
+      <div class="stat g"><b>2</b><i>进行中</i></div>
+      <div class="stat t"><b>4</b><i>待办</i></div>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="col done">
+      <div class="col-head"><span><span class="dot"></span>已完成 Done</span><span class="cnt">11 项</span></div>
+      <div class="cards">
+        <div class="card"><h4>需求规格说明书（9 章，FR-01~FR-11）</h4><p>含核心功能、数据来源、存储方案与智能问答新增项</p><div class="meta"><span class="tag">D1</span><span class="tag ok">00_项目文档</span></div></div>
+        <div class="card"><h4>大屏 + 工作台 6 页前端原型</h4><p>科技蓝青配色；原生 SVG 图表、地图降级、离线可运行</p><div class="meta"><span class="tag">D2</span><span class="tag">71b7eff</span><span class="tag ok">01_前端</span></div></div>
+        <div class="card"><h4>公开数据入库与来源登记</h4><p>江西省交通运输厅 3 份原件；公交 161 / 客运站 8 / 地铁站 18；SHA-256 留痕</p><div class="meta"><span class="tag">D3</span><span class="tag ok">ods_source_manifest</span></div></div>
+        <div class="card"><h4>合成数据生成器（种子 20261012）</h4><p>轨迹 102,000 / 刷卡 20,200；注入 6 类异常验证清洗</p><div class="meta"><span class="tag">D3</span><span class="tag ok">03_数据/synthetic</span></div></div>
+        <div class="card"><h4>SQLite 分层库 21 表 10 索引 + 清洗对账</h4><p>CL-01~CL-08；对账 102000 = 99322 + 960 + 1718；CL-08 命中 0</p><div class="meta"><span class="tag">D4</span><span class="tag ok">dwd_quality_report</span></div></div>
+        <div class="card"><h4>指标计算（TPI / 旅行时间 / 等级 / 排名 / OD）</h4><p>小时指标 432、排名 432、OD 1536；08:00 四级等级 2/5/10/1</p><div class="meta"><span class="tag">D5</span><span class="tag ok">compute_metrics.py</span></div></div>
+        <div class="card"><h4>FastAPI REST API 18 端点 + 本地化 Swagger</h4><p>接口测试 18/18 通过，响应 3–43 ms；离线文档 /docs</p><div class="meta"><span class="tag">D6</span><span class="tag">71b7eff</span><span class="tag ok">test_api 18/18</span></div></div>
+        <div class="card"><h4>前端接入真实 API 并修复工作台布局</h4><p>契约测试 7/7；2.5s 超时自动降级；修复 wb-layout 缺失</p><div class="meta"><span class="tag">D7</span><span class="tag">2e55dd4</span><span class="tag ok">E5 关键改动</span></div></div>
+        <div class="card"><h4>智能问答 RAG + 白名单只读查询</h4><p>8 份文档 / 215 切片 / 256 维；25 题评测各项 1.000、幻觉率 0、平均 25.8 ms</p><div class="meta"><span class="tag">D8</span><span class="tag">5b26bb7</span><span class="tag ok">E6 RAG 评测</span></div></div>
+        <div class="card"><h4>总体设计说明书 + 详细设计说明书</h4><p>架构分层、模块划分、21 张表、18 端点、问答算法与评测</p><div class="meta"><span class="tag">D9</span><span class="tag ok">00_项目文档</span></div></div>
+        <div class="card"><h4>过程证据 E1–E6 归档</h4><p>仓库/Commit、设计文档、看板、AI 决策 2 份、代码差异、运行与测试截图</p><div class="meta"><span class="tag">D9</span><span class="tag ok">05_过程证据</span></div></div>
+      </div>
+    </div>
+
+    <div class="col doing">
+      <div class="col-head"><span><span class="dot"></span>进行中 Doing</span><span class="cnt">2 项</span></div>
+      <div class="cards">
+        <div class="card"><h4>实训报告正文撰写</h4><p>按任务书结构整合 E1–E6、实测数据与截图，标注合成数据边界</p><div class="meta"><span class="tag">D9–D10</span><span class="tag warn">进行中</span></div></div>
+        <div class="card"><h4>最终发布版本标记与答辩演示走查</h4><p>核对 README 进度、打 tag、全离线演示流程（服务→前端→问答）</p><div class="meta"><span class="tag">D10</span><span class="tag warn">进行中</span></div></div>
+      </div>
+    </div>
+
+    <div class="col todo">
+      <div class="col-head"><span><span class="dot"></span>待办 Todo</span><span class="cnt">4 项</span></div>
+      <div class="cards">
+        <div class="card"><h4>真实路网替换 18 条示意路段（可选）</h4><p>接入 OSM 或官方路网后扩展 dim_road_segment 与几何校验</p><div class="meta"><span class="tag gray">后续迭代</span><span class="tag gray">可选</span></div></div>
+        <div class="card"><h4>语义向量模型替换字面 TF-IDF（可选）</h4><p>保留 qa_embedding 表结构与混合重排，仅重跑 rag_index.py</p><div class="meta"><span class="tag gray">后续迭代</span><span class="tag gray">可选</span></div></div>
+        <div class="card"><h4>GitHub 在线看板同步（Issues / Projects）</h4><p>具备网络与权限后，可将本看板卡片同步为仓库 Issues</p><div class="meta"><span class="tag gray">环境受限</span></div></div>
+        <div class="card"><h4>PostgreSQL/PostGIS 迁移评估</h4><p>超出本期实训范围，仅作为扩展方向记录</p><div class="meta"><span class="tag gray">超出范围</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>数据口径：批次 <code>B20261014-01</code> · 演示日期 2026-10-14 · 合成演示数据 SYNTH-V1</span>
+    <span>说明：本页为仓库内静态看板（未使用 GitHub Projects），状态均对应真实提交与测试结果</span>
+  </div>
+</body>
+</html>
