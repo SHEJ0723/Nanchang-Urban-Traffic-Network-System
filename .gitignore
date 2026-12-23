@@ -15,6 +15,7 @@ config/secrets.*
 *.tmp
 .DS_Store
 Thumbs.db
+*.miora
 
 # 可再生的本地大文件（运行 02_后端/run_pipeline.py 即可重建）
 02_后端/database/*.db
