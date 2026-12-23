@@ -44,6 +44,7 @@
     const base = basePrefix();
     const host = document.getElementById('app-shell');
     if (host) {
+      host.className = 'wb-layout';
       host.innerHTML = buildSidebar(activeKey) +
         '<div class="wb-main">' +
         '  <header class="wb-topbar">' +
@@ -55,6 +56,16 @@
         '  </header>' +
         '  <main class="wb-content" id="page-content"></main>' +
         '</div>';
+    }
+    // 工作台首页/问答页不触发业务查询，主动探测一次 API 以初始化连接状态徽标
+    if (global.ApiClient && typeof global.ApiClient.health === 'function') {
+      global.ApiClient.health().then(function () {
+        const el = document.getElementById('api-status');
+        if (el) { el.className = 'badge badge-smooth'; el.textContent = '● 已连接 REST API'; }
+      }).catch(function () {
+        const el = document.getElementById('api-status');
+        if (el) { el.className = 'badge badge-slow'; el.textContent = '● 离线演示（合成数据）'; }
+      });
     }
     return document.getElementById('page-content');
   }
