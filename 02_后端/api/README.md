@@ -11,6 +11,7 @@
 - Swagger 交互文档：`http://127.0.0.1:8000/docs`，静态资源已本地化至 `api/static/swagger/`，**完全离线可用**，不依赖境外 CDN
 - 启动时会执行 `db_schema.sql`（CREATE IF NOT EXISTS）确保表结构齐全
 - 运行依赖：Anaconda Python 3.14.6（FastAPI 0.141.1 / Uvicorn 0.52.4 / Pydantic 2.13.4）
+- 完整启动手册（环境要求、从零重建、验证清单、故障排查）见 `00_项目文档/项目启动文档.md`
 
 ## 统一响应格式
 
@@ -57,11 +58,11 @@ python3 D:/实验项目/04_测试/test_api.py
 /d/Anacondapath/python.exe D:/实验项目/04_测试/eval_qa.py
 /d/Anacondapath/python.exe D:/实验项目/04_测试/eval_rag_threshold.py
 ```
-结果写入 `04_测试/api_test_result.json`（18/18 通过）与 `04_测试/qa_eval_result.json`（25 题评测：意图/要点/引用/拒答均 1.000，幻觉率 0，平均 18.6 ms）；21 张表专项评测见 `04_测试/qa_schema_eval_result.json`（44/44 通过）。
+结果写入 `04_测试/api_test_result.json`（18/18 通过）与 `04_测试/qa_eval_result.json`（25 题评测：意图/要点/引用/拒答均 1.000，幻觉率 0，平均约 27 ms（19–29 ms 波动））；21 张表专项评测见 `04_测试/qa_schema_eval_result.json`（44/44 通过）。
 
 ## 智能问答 RAG 实现（方案 A）
 
-- 离线知识库：`python3 02_后端/export_table_dict.py` 导出 21 张表结构字典；`python3 02_后端/rag_index.py` 从 **9 份真实项目文档**切片（260 字/重叠 40 字；表结构字典按单表切片共 22 片），构建 `hash-tfidf-zh256-v1` 256 维向量索引，共 **242 个切片**，写入 `qa_knowledge_doc` / `qa_embedding` / `qa_index_meta`；模型或文档变更时全量重建。
+- 离线知识库：`python3 02_后端/export_table_dict.py` 导出 21 张表结构字典；`python3 02_后端/rag_index.py` 从 **9 份真实项目文档**切片（260 字/重叠 40 字；表结构字典按单表切片共 22 片），构建 `hash-tfidf-zh256-v1` 256 维向量索引，共 **245 个切片**，写入 `qa_knowledge_doc` / `qa_embedding` / `qa_index_meta`；模型或文档变更时全量重建。
 - 问答链路（`api/qa.py`）：输入脱敏 → 越界拒答 → 意图路由（doc/data/hybrid/refuse）→ RAG 召回与关键词重排（`MIN_SCORE=0.30`）或 8 个白名单参数化只读模板 → 带 `[n]` 引用生成 → 无依据数值输出校验 → 写 `qa_log`。
 - 评测集：`03_数据/qa_eval_cases.json` 共 25 题，导入 `qa_eval_case` 表。
 

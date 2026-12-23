@@ -18,7 +18,7 @@
 | `compute_metrics.py` | DWS 路段小时指标、OD 矩阵、ADS 拥堵排名 |
 | `run_pipeline.py` | 一键顺序执行全流程（支持 `--skip-generate` / `--reset` 幂等覆盖） |
 | `export_table_dict.py` | 从 SQLite 实库导出 21 张表的结构字典 `00_项目文档/数据库表结构字典.md`（供 RAG 知识库使用） |
-| `rag_index.py` | 离线知识库切片与 256 维 TF-IDF 向量索引（9 份文档 / 242 切片，含表结构字典 22 片） |
+| `rag_index.py` | 离线知识库切片与 256 维 TF-IDF 向量索引（9 份文档 / 245 切片，含表结构字典 22 片） |
 | `api/` | FastAPI REST 服务（18 端点）与智能问答，详见 `api/README.md` |
 | `database/nanchang_traffic.db` | 生成的 SQLite 数据库 |
 
