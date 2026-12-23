@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南昌城市交通网系统 · 态势监测大屏</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<!-- 腾讯地图合规代理模式：在 SDK 加载前配置，前端零密钥 -->
+<script>
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__'
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body class="theme-screen" data-page="dashboard">
+<header class="screen-header">
+  <div class="screen-brand">
+    <div class="screen-logo">南</div>
+    <div>
+      <h1>南昌城市交通网系统 · 态势监测大屏</h1>
+      <div class="sub">NANCHANG URBAN TRAFFIC NETWORK · BIG DATA PLATFORM</div>
+    </div>
+  </div>
+  <div class="screen-header-right">
+    <span class="badge badge-info" id="api-status">连接中…</span>
+    <span class="screen-clock" id="clock">--</span>
+    <select class="select" id="screen-hour" aria-label="选择演示时段"></select>
+    <a class="btn btn-primary" href="workbench.html">进入分析工作台 →</a>
+  </div>
+</header>
+
+<div class="screen-wrap">
+  <div class="kpi-grid">
+    <div class="panel kpi-card">
+      <div class="kpi-label">全网平均拥堵指数 TPI</div>
+      <div class="kpi-value" id="kpi-tpi">--</div>
+      <div class="kpi-foot">自由流速度 ÷ 平均速度 · 合成数据</div>
+      <div class="kpi-bar"><span style="width:68%"></span></div>
+    </div>
+    <div class="panel kpi-card">
+      <div class="kpi-label">全网平均车速</div>
+      <div class="kpi-value" id="kpi-speed">--<span class="kpi-unit">km/h</span></div>
+      <div class="kpi-foot">覆盖 18 条主干道与跨江通道</div>
+      <div class="kpi-bar"><span style="width:54%"></span></div>
+    </div>
+    <div class="panel kpi-card">
+      <div class="kpi-label">拥堵及以上路段</div>
+      <div class="kpi-value" id="kpi-jam" style="color:var(--level-jam)">--</div>
+      <div class="kpi-foot">TPI ≥ 1.80 触发告警</div>
+      <div class="kpi-bar"><span style="width:72%;background:var(--level-jam)"></span></div>
+    </div>
+    <div class="panel kpi-card">
+      <div class="kpi-label">有效轨迹样本</div>
+      <div class="kpi-value" id="kpi-samples">--</div>
+      <div class="kpi-foot">已通过 CL-01~CL-08 清洗校验</div>
+      <div class="kpi-bar"><span style="width:86%"></span></div>
+    </div>
+  </div>
+
+  <div class="screen-main">
+    <div class="panel">
+      <div class="panel-head">
+        <h3 class="panel-title">南昌路网运行态势</h3>
+        <span class="panel-sub" id="screen-time-note">合成演示数据</span>
+      </div>
+      <div class="panel-body">
+        <div id="screen-map" class="map-stage">
+          <div class="map-legend">
+            <span><i class="dot dot-smooth"></i>畅通</span>
+            <span><i class="dot dot-slow"></i>缓行</span>
+            <span><i class="dot dot-jam"></i>拥堵</span>
+            <span><i class="dot dot-heavy"></i>严重拥堵</span>
+          </div>
+        </div>
+        <div class="small muted" id="map-tip" style="margin-top:8px">点击地图中的着色路段或右侧排行榜查看路段指标。</div>
+      </div>
+    </div>
+
+    <div class="wb-stack">
+      <div class="panel">
+        <div class="panel-head"><h3 class="panel-title">拥堵路段 TOP 8</h3><span class="panel-sub">按 TPI 降序</span></div>
+        <div class="panel-body"><div class="rank-list" id="rank-list"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3 class="panel-title">实时告警</h3><span class="badge badge-info">连续两窗口超阈值</span></div>
+        <div class="panel-body"><div id="alarm-list"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-bottom">
+    <div class="panel"><div class="panel-head"><h3 class="panel-title">24 小时全网拥堵趋势</h3><span class="panel-sub">早/晚高峰双峰特征</span></div><div class="panel-body"><div id="chart-trend" class="chart-box"></div></div></div>
+    <div class="panel"><div class="panel-head"><h3 class="panel-title">路况等级构成</h3><span class="panel-sub">当前时段路段占比</span></div><div class="panel-body"><div id="chart-level" class="chart-box"></div></div></div>
+    <div class="panel"><div class="panel-head"><h3 class="panel-title">跨江通道拥堵对比</h3><span class="panel-sub">潮汐通勤重点</span></div><div class="panel-body"><div id="chart-bridge" class="chart-box"></div></div></div>
+  </div>
+</div>
+
+<script src="js/mock-data.js"></script>
+<script src="js/api-client.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/map.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/pages.js"></script>
+</body>
+</html>

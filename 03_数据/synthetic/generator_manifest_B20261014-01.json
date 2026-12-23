@@ -1,0 +1,26 @@
+{
+  "batch_id": "B20261014-01",
+  "demo_date": "2026-10-14",
+  "seed": 20261012,
+  "version": "SYNTH-V1",
+  "generated_at": "2026-12-23 15:04:38",
+  "files": {
+    "ods_trajectory_B20261014-01.csv": {
+      "rows": 102000,
+      "sha256": "29a843775930648a8c26bdf5ef1c8623674dfe7073f9627cfd6f8c418e7299db"
+    },
+    "ods_card_trip_B20261014-01.csv": {
+      "rows": 20200,
+      "sha256": "c1405630d7905ea239bb9023af738a71a61f24c860d5cbc1f6b2e87adcec1d83"
+    }
+  },
+  "injected_anomalies": {
+    "CL-01_dup": 400,
+    "CL-02_ts": 300,
+    "CL-03_geo": 300,
+    "CL-04_drift": 500,
+    "CL-05_extreme": 500,
+    "CL-07_ts_order": 200
+  },
+  "privacy": "全部为合成数据；vehicle_hash / card_hash 为模拟代号，不含真实个人与车辆信息"
+}

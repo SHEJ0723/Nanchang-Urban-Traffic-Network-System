@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南昌城市交通网系统 · 分析工作台</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="theme-workbench">
+<div id="app-shell"></div>
+<script src="js/mock-data.js"></script>
+<script src="js/api-client.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/map.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/pages.js"></script>
+<script>
+(function () {
+  var content = Shell.mountWorkbench('', '分析工作台', '南昌城市交通网大数据原型 · 离线可运行 · 合成演示数据');
+  var cards = [
+    { href: 'pages/road-query.html', icon: '◈', title: '路段查询', desc: '按时段、行政区、道路等级筛选路段，地图联动查看小时指标与趋势。' },
+    { href: 'pages/congestion.html', icon: '▤', title: '拥堵分析', desc: '24 小时双峰趋势、拥堵 TOP10 排名、等级构成与超阈值告警。' },
+    { href: 'pages/od-analysis.html', icon: '⇄', title: 'OD 通勤分析', desc: '早高峰/平峰/晚高峰起讫小区热力矩阵与跨江出行构成。' },
+    { href: 'pages/qa.html', icon: '✦', title: '智能问答', desc: '带引用溯源的自然语言问询原型，含越界拒答与反馈记录。' },
+    { href: 'pages/data-quality.html', icon: '✓', title: '数据质量', desc: 'CL-01~CL-08 清洗规则命中、批次对账等式与脱敏检查。' },
+    { href: 'index.html', icon: '◉', title: '态势监测大屏', desc: '返回深色指挥大屏视图，适合汇报演示与整体态势总览。' }
+  ];
+  content.innerHTML =
+    '<div class="panel"><div class="panel-body">' +
+    '  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">' +
+    '    <div><div style="font-size:19px;font-weight:700">欢迎使用南昌城市交通网分析工作台</div>' +
+    '      <div class="small muted" style="margin-top:4px">配套《基于大数据的城市交通网系统（以南昌为例）需求规格说明书》，所有页面由合成数据驱动</div></div>' +
+    '    <span class="badge badge-info">前端原型 V1.0 · 科技蓝青</span>' +
+    '  </div>' +
+    '</div></div>' +
+    '<div class="wb-grid-3 mt-16">' + cards.map(function (c) {
+      return '<a class="panel panel-body" href="' + c.href + '" style="display:block;color:inherit;transition:all .2s">' +
+        '<div style="font-size:22px;color:var(--primary-strong);margin-bottom:8px">' + c.icon + '</div>' +
+        '<div style="font-size:15px;font-weight:700;margin-bottom:6px">' + c.title + '</div>' +
+        '<div class="small muted">' + c.desc + '</div></a>';
+    }).join('') + '</div>' +
+    '<div class="panel mt-16"><div class="panel-head"><h3 class="panel-title">演示与合规说明</h3></div><div class="panel-body small muted">' +
+    '  <p style="text-indent:0;margin:0 0 6px">1. 当前页面全部使用固定种子的合成数据，不对应真实南昌交通运行统计，不含任何真实个人或车辆信息。</p>' +
+    '  <p style="text-indent:0;margin:0 0 6px">2. 地图底图采用腾讯地图合规代理模式，前端不配置或暴露密钥；离线环境下地图自动降级，指标与图表仍可查看。</p>' +
+    '  <p style="text-indent:0;margin:0">3. 后续接入后端 API 时，仅需替换 js/mock-data.js 的数据来源，页面结构与交互保持不变。</p>' +
+    '</div></div>';
+})();
+</script>
+</body>
+</html>

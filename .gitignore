@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# 环境与密钥
+.env
+*.key
+config/secrets.*
+
+# 数据与日志
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# 可再生的本地大文件（运行 02_后端/run_pipeline.py 即可重建）
+02_后端/database/*.db
+03_数据/synthetic/*.csv
+03_数据/raw/*.csv
+03_数据/raw/*.parquet

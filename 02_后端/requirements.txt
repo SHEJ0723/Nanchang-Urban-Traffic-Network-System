@@ -1,0 +1,7 @@
+# 数据层当前依赖（使用 CPython 3.13 标准库 + xlrd）
+xlrd==2.0.2
+
+# 下一轮 API 服务依赖（本机 Anaconda Python 3.14 已具备，无需重复安装）
+# fastapi>=0.110
+# uvicorn>=0.29
+# pydantic>=2.0

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>南昌城市交通网系统 REST API 文档</title>
+<link rel="stylesheet" href="/static/swagger/swagger-ui.css">
+<style>
+  body { margin: 0; }
+  .topbar { background: #0d2340; color: #e6f4ff; padding: 10px 22px; font-family: "Microsoft YaHei", sans-serif; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .topbar a { color: #38bdf8; text-decoration: none; }
+  .topbar small { color: #8fb3d9; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span><strong>南昌城市交通网系统 REST API</strong> · 离线本地文档（合成演示数据 SYNTH-V1）</span>
+  <span><small><a href="/openapi.json">OpenAPI JSON</a> ｜ <a href="/api/health">健康检查</a></small></span>
+</div>
+<div id="swagger-ui"></div>
+<script src="/static/swagger/swagger-ui-bundle.js"></script>
+<script>
+window.onload = function () {
+  SwaggerUIBundle({
+    url: '/openapi.json',
+    dom_id: '#swagger-ui',
+    deepLinking: true,
+    showExtensions: true,
+    presets: [SwaggerUIBundle.presets.apis],
+    layout: 'BaseLayout'
+  });
+};
+</script>
+</body>
+</html>
