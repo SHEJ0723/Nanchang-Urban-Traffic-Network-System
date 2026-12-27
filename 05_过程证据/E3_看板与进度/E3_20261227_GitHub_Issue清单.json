@@ -1,0 +1,37 @@
+[
+  {
+    "number": 2,
+    "title": "阶段1：需求定义、立项与仓库初始化",
+    "state": "closed",
+    "html_url": "https://github.com/SHEJ0723/Nanchang-Urban-Traffic-Network-System/issues/2",
+    "close_ref": "71b7eff"
+  },
+  {
+    "number": 3,
+    "title": "阶段2：数据接入、21 张表分层建模与清洗指标流水线",
+    "state": "closed",
+    "html_url": "https://github.com/SHEJ0723/Nanchang-Urban-Traffic-Network-System/issues/3",
+    "close_ref": "71b7eff"
+  },
+  {
+    "number": 4,
+    "title": "阶段3：前端大屏/工作台、REST API 与前后端联调",
+    "state": "closed",
+    "html_url": "https://github.com/SHEJ0723/Nanchang-Urban-Traffic-Network-System/issues/4",
+    "close_ref": "2e55dd4"
+  },
+  {
+    "number": 5,
+    "title": "阶段4：离线 RAG 智能问答、知识库索引与评测集",
+    "state": "closed",
+    "html_url": "https://github.com/SHEJ0723/Nanchang-Urban-Traffic-Network-System/issues/5",
+    "close_ref": "b32ad0b"
+  },
+  {
+    "number": 6,
+    "title": "阶段5：PR CI 自动化、过程证据归档与报告定稿",
+    "state": "closed",
+    "html_url": "https://github.com/SHEJ0723/Nanchang-Urban-Traffic-Network-System/issues/6",
+    "close_ref": "d4bc53f"
+  }
+]
