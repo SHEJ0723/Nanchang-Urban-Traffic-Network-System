@@ -1,0 +1,70 @@
+# PR CI：南昌城市交通网系统全链路回归
+# 触发：main 分支 push 与 PR；顺序执行数据流水线 → 索引重建 → API 启动 → 接口/契约/问答评测
+name: PR CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: 数据流水线与全量测试
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r 02_后端/requirements.txt
+          pip install "fastapi>=0.110" "uvicorn>=0.29" "pydantic>=2.0"
+
+      - name: 重建数据库、表结构字典与 RAG 索引
+        run: |
+          python 02_后端/run_pipeline.py
+          python 02_后端/export_table_dict.py
+          python 02_后端/rag_index.py
+
+      - name: 启动 REST API 并等待健康检查
+        run: |
+          python 02_后端/api/start.py > /tmp/nanchang_api.log 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:8000/api/health > /dev/null; then
+              echo "API ready after ${i}s"
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/api/health
+
+      - name: 接口回归与智能问答评测
+        run: |
+          python 04_测试/test_api.py
+          python 04_测试/qa_smoke.py
+          python 04_测试/eval_qa.py
+          python 04_测试/eval_schema_qa.py
+          python 04_测试/eval_rag_threshold.py
+
+      - name: 配置 Node 并运行前后端契约测试
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node 04_测试/test_frontend_contract.js
+
+      - name: 归档测试结果
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: 04_测试/*_result.json

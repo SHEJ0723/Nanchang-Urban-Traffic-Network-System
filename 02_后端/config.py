@@ -8,7 +8,7 @@ from pathlib import Path
 import hashlib
 
 # 1. 项目根目录与分类目录
-PROJECT_ROOT = Path(r"D:/实验项目")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent  # 由脚本位置推导，兼容本机与 CI 工作区
 DATA_DIR = PROJECT_ROOT / "03_数据"
 RAW_DIR = DATA_DIR / "raw"                # 官方公开静态数据原件
 SYNTH_DIR = DATA_DIR / "synthetic"        # 合成数据 CSV（可复现）
